@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#1f6f78">
+<meta name="theme-color" content="#263bd6">
 <meta name="description" content="Threads の投稿を条件で探して、候補として管理するツール">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ポスト検索">
@@ -26,8 +26,11 @@
 <body>
 <section class="login" id="login" hidden>
   <form id="loginForm" novalidate>
-    <h1>ポスト検索</h1>
-    <p class="lead">ログインしてください。</p>
+    <div class="login-heading">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1>ポスト検索</h1>
+      <p class="lead">アカウントにログイン</p>
+    </div>
     <div class="field">
       <label for="loginEmail">メールアドレス</label>
       <input id="loginEmail" type="email" autocomplete="username" required>
@@ -44,96 +47,114 @@
 
 <main class="wrap" id="app" hidden>
   <header class="topbar">
-    <div>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
       <h1>ポスト検索</h1>
-      <p class="lead">Threads の日本語投稿から、本人のつぶやきを探します。業者の書き込みと削除済みの投稿は自動で外します。</p>
     </div>
     <div class="acct-box"><span class="acct" id="acctName"></span><button type="button" class="btn-ghost" id="logout">ログアウト</button></div>
   </header>
 
   <nav class="tabs" aria-label="表示の切り替え">
-    <button type="button" class="tab" data-view="search" aria-pressed="true">検索</button>
-    <button type="button" class="tab" data-view="list" aria-pressed="false">候補一覧</button>
-    <button type="button" class="tab" data-view="kw" aria-pressed="false">キーワード成績</button>
-    <button type="button" class="tab" data-view="labels" aria-pressed="false">ラベル</button>
+    <button type="button" class="tab" data-view="search" aria-controls="viewSearch" aria-pressed="true">検索</button>
+    <button type="button" class="tab" data-view="list" aria-controls="viewList" aria-pressed="false">候補一覧</button>
+    <button type="button" class="tab" data-view="kw" aria-controls="viewKw" aria-pressed="false">キーワード成績</button>
+    <button type="button" class="tab" data-view="labels" aria-controls="viewLabels" aria-pressed="false">ラベル</button>
   </nav>
 
   <div class="status warn" id="keyWarn" hidden>検索用の APIキーがサーバーにまだ設定されていません。Netlify の環境変数を設定し、再デプロイしてください（設定する名前は README に記載）。</div>
 
   <div class="view" id="viewSearch">
-  <form class="search" id="form" novalidate>
-    <div class="searchbar">
-      <input id="q" type="search" aria-label="検索キーワード" placeholder="例：転職活動中 転職先を探して 転職したい" autocomplete="off">
-      <button class="btn-primary" id="go" type="submit">検索</button>
-    </div>
-    <div class="presets" aria-label="キーワードの候補">
-      <span class="lbl">追加：</span>
-      <button type="button" class="preset">転職活動中</button>
-      <button type="button" class="preset">転職先を探して</button>
-      <button type="button" class="preset">転職先が見つから</button>
-      <button type="button" class="preset">転職したい</button>
-      <button type="button" class="preset">転職先決まら</button>
-      <button type="button" class="preset">次の職場を探して</button>
-      <button type="button" class="preset">仕事辞めたい</button>
-      <button type="button" class="preset">退職しました</button>
+    <header class="search-intro">
+      <h2>Threadsの投稿を検索</h2>
+      <p>転職を考えている本人の投稿を、キーワードと条件で探します。</p>
+    </header>
+    <div class="search-layout">
+    <form class="search" id="form" novalidate>
+      <div class="field search-field">
+        <label for="q">検索キーワード</label>
+      <div class="searchbar">
+        <input id="q" type="search" placeholder="例：転職活動中 転職先を探して 転職したい" autocomplete="off">
+        <button class="btn-primary" id="go" type="submit">投稿を検索</button>
+      </div>
+      </div>
+      <div class="presets" aria-label="キーワードの候補">
+        <span class="lbl">クリックで追加</span>
+        <button type="button" class="preset">転職活動中</button>
+        <button type="button" class="preset">転職先を探して</button>
+        <button type="button" class="preset">転職先が見つから</button>
+        <button type="button" class="preset">転職したい</button>
+        <button type="button" class="preset">転職先決まら</button>
+        <button type="button" class="preset">次の職場を探して</button>
+        <button type="button" class="preset">仕事辞めたい</button>
+        <button type="button" class="preset">退職しました</button>
+      </div>
+
+      <fieldset class="search-options">
+      <legend>絞り込み条件</legend>
+      <div class="filters">
+        <div class="field">
+          <label for="days">期間（直近）</label>
+          <div class="num"><input id="days" type="number" min="1" max="7" step="1" value="5" inputmode="numeric"><span>日（最大7）</span></div>
+        </div>
+        <div class="field">
+          <label for="maxReplies">コメント数</label>
+          <div class="num"><input id="maxReplies" type="number" min="0" max="999" step="1" value="0" inputmode="numeric"><span>件以下</span></div>
+        </div>
+        <div class="field">
+          <label for="want">表示する件数</label>
+          <div class="num"><input id="want" type="number" min="1" max="10" step="1" value="10" inputmode="numeric"><span>件（最大10）</span></div>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label><input type="checkbox" id="noVendor" checked> 業者の書き込みを除外</label>
+        <label><input type="checkbox" id="onlyNew" checked> 同じキーワードの前回の検索を基準に取得範囲を絞る</label>
+      </div>
+
+      <details class="adv">
+        <summary>業者と判定する言葉を編集</summary>
+        <textarea id="vendorWords" aria-label="業者判定に使う言葉"></textarea>
+        <p class="hint">本文か表示名にこの言葉を含む投稿を業者として外します。スペースか改行で区切ります。</p>
+      </details>
+
+      </fieldset>
+    </form>
+    <aside class="cost" aria-labelledby="creditTitle">
+      <h2 id="creditTitle">クレジット</h2>
+      <dl>
+        <div><dt>検索1回の上限</dt><dd><b id="estimate">—</b> <span>クレジット</span></dd></div>
+        <div><dt>今日の使用量 ／ 上限</dt><dd id="usage">—</dd></div>
+      </dl>
+      <a href="/credits" id="creditHistory" hidden>使用量の履歴を確認 <span aria-hidden="true">→</span></a>
+    </aside>
     </div>
 
-    <div class="filters">
-      <div class="field">
-        <label for="days">期間（直近）</label>
-        <div class="num"><input id="days" type="number" min="1" max="7" step="1" value="5" inputmode="numeric"><span>日（最大7）</span></div>
-      </div>
-      <div class="field">
-        <label for="maxReplies">コメント数</label>
-        <div class="num"><input id="maxReplies" type="number" min="0" max="999" step="1" value="0" inputmode="numeric"><span>件以下</span></div>
-      </div>
-      <div class="field">
-        <label for="want">表示する件数</label>
-        <div class="num"><input id="want" type="number" min="1" max="10" step="1" value="10" inputmode="numeric"><span>件（最大10）</span></div>
-      </div>
-    </div>
+    <div class="status" id="status" role="status" hidden></div>
 
-    <div class="toggles">
-      <label><input type="checkbox" id="noVendor" checked> 業者の書き込みを除外</label>
-      <label><input type="checkbox" id="onlyNew" checked> 同じキーワードの前回の検索より後の投稿だけ（クレジット節約）</label>
+    <h2 class="section-title" id="resultTitle">検索結果</h2>
+    <div class="summary" id="summary" hidden></div>
+    <div class="ins-filter" id="resultsFilter" hidden>
+      <span class="lbl">AIで絞り込み</span>
+      <select class="f-stage" aria-label="転職の段階"><option value="">段階：すべて</option></select>
+      <select class="f-job" aria-label="職種"><option value="">職種：すべて</option></select>
+      <select class="f-worry" aria-label="悩み"><option value="">悩み：すべて</option></select>
+      <label class="f-seeker-wrap"><input type="checkbox" class="f-seeker" checked> 本人の投稿だけ</label>
+      <label class="f-distress-wrap"><input type="checkbox" class="f-distress"> 心の不調のサインがある投稿を隠す</label>
+      <select class="f-sort" aria-label="並び順"><option value="score" selected>おすすめ順</option><option value="time">投稿の新しい順</option></select>
+      <span class="f-count"></span>
     </div>
-
-    <details class="adv">
-      <summary>業者と判定する言葉を編集</summary>
-      <textarea id="vendorWords" aria-label="業者判定に使う言葉"></textarea>
-      <p class="hint">本文か表示名にこの言葉を含む投稿を業者として外します。スペースか改行で区切ります。</p>
+    <div class="status" id="resultsAiStatus" role="status" hidden></div>
+    <section class="results" id="results" aria-labelledby="resultTitle" aria-live="polite">
+      <div class="empty"><strong>まだ検索していません</strong><span>キーワードを入力して「投稿を検索」を押してください。</span></div>
+    </section>
+    <details class="excluded" id="excluded" hidden>
+      <summary id="exSummary">除外した投稿</summary>
+      <div class="ex-list" id="exList"></div>
     </details>
-
-    <div class="cost">
-      <span>1回の検索で使うクレジットは最大 <b id="estimate">—</b></span>
-      <span>今日の使用量：<b id="usage">—</b></span>
-    </div>
-  </form>
-
-  <div class="status" id="status" hidden></div>
-
-  <div class="summary" id="summary" hidden></div>
-  <div class="ins-filter" id="resultsFilter" hidden>
-    <span class="lbl">AIで絞り込み</span>
-    <select class="f-stage" aria-label="転職の段階"><option value="">段階：すべて</option></select>
-    <select class="f-job" aria-label="職種"><option value="">職種：すべて</option></select>
-    <select class="f-worry" aria-label="悩み"><option value="">悩み：すべて</option></select>
-    <label class="f-seeker-wrap"><input type="checkbox" class="f-seeker" checked> 本人の投稿だけ</label>
-    <label class="f-distress-wrap"><input type="checkbox" class="f-distress"> 心の不調のサインがある投稿を隠す</label>
-    <select class="f-sort" aria-label="並び順"><option value="score" selected>おすすめ順</option><option value="time">投稿の新しい順</option></select>
-    <span class="f-count"></span>
-  </div>
-  <div class="status" id="resultsAiStatus" hidden></div>
-  <section class="results" id="results" aria-live="polite">
-    <div class="empty">キーワードを入れて「検索」を押すと、ここに求職者の投稿が並びます。</div>
-  </section>
-  <details class="excluded" id="excluded" hidden>
-    <summary id="exSummary">除外した投稿</summary>
-    <div class="ex-list" id="exList"></div>
-  </details>
   </div>
 
   <div class="view" id="viewList" hidden>
+    <header class="view-heading"><h2>候補一覧</h2><p class="lead">検索で表示した投稿を確認し、対応状況やメモを管理します。</p></header>
     <div class="filter-chips" id="listFilter" role="group" aria-label="進み具合で絞り込み">
       <button type="button" class="chip-btn" data-status="" aria-pressed="false">すべて</button>
       <button type="button" class="chip-btn" data-status="not_vendor" aria-pressed="true">業者以外</button>
@@ -142,7 +163,7 @@
       <button type="button" class="chip-btn" data-status="vendor" aria-pressed="false">業者</button>
       <select id="listLabel" class="label-select" aria-label="ラベルで絞り込み"><option value="">ラベル：すべて</option></select>
     </div>
-    <div class="status" id="listStatus" hidden></div>
+    <div class="status" id="listStatus" role="status" hidden></div>
     <div class="ins-filter" id="listFilter2" hidden>
     <span class="lbl">AIで絞り込み</span>
     <select class="f-stage" aria-label="転職の段階"><option value="">段階：すべて</option></select>
@@ -153,7 +174,7 @@
     <select class="f-sort" aria-label="並び順"><option value="time" selected>投稿の新しい順</option><option value="score">おすすめ順</option></select>
     <span class="f-count"></span>
   </div>
-  <div class="status" id="listAiStatus" hidden></div>
+  <div class="status" id="listAiStatus" role="status" hidden></div>
 
     <nav class="pager" id="pagerTop" hidden></nav>
     <section class="results" id="list" aria-live="polite"></section>
@@ -161,9 +182,12 @@
   </div>
 
   <div class="view" id="viewKw" hidden>
-    <p class="lead">キーワードごとに、使ったクレジットと見つかった求職者の数をまとめています。「本人1人あたり」が少ないほど、少ないクレジットで本人の投稿に出会えるキーワードです。行を押すと、そのキーワードで検索画面を開きます。</p>
-    <div class="status" id="kwStatus" hidden></div>
-    <div class="table-box"><table class="kw-table">
+    <header class="view-heading">
+      <h2>キーワード成績</h2>
+      <p class="lead">「本人1人あたり」のクレジットが少ないほど、効率よく投稿を見つけられています。キーワードを押すと検索画面に入力できます。</p>
+    </header>
+    <div class="status" id="kwStatus" role="status" hidden></div>
+    <div class="table-box" role="region" aria-label="キーワード成績表" tabindex="0"><table class="kw-table">
       <thead><tr>
         <th scope="col">キーワード</th><th scope="col" class="n">検索</th><th scope="col" class="n">クレジット</th>
         <th scope="col" class="n">表示</th><th scope="col" class="n">本人の投稿</th><th scope="col" class="n">うち活動中以上</th>
@@ -174,13 +198,16 @@
     <p class="hint-kw">本人の投稿・本人率は、AIの読み取りが済んだ投稿で数えています（業者の印を付けた投稿は本人に数えません）。読み取り待ちがあると、数字が後から変わります。</p>
   </div>
   <div class="view" id="viewLabels" hidden>
-    <p class="lead">自分でラベルを作り、候補一覧の投稿に付けられます。1つの投稿に何個でも付けられます。ラベルを押すと、そのラベルが付いた候補を一覧で開きます。</p>
+    <header class="view-heading">
+      <h2>ラベル</h2>
+      <p class="lead">候補を整理するラベルを作成します。ラベルを押すと、付いている候補を一覧で確認できます。</p>
+    </header>
     <form class="label-new" id="labelForm" novalidate>
       <input id="labelName" type="text" maxlength="30" placeholder="ラベルの名前（例：20代・営業、DM送信予定）" aria-label="ラベルの名前" autocomplete="off">
       <div class="swatches" id="labelColors" role="radiogroup" aria-label="色"></div>
       <button class="btn-primary" type="submit">ラベルを作る</button>
     </form>
-    <div class="status" id="labelStatus" hidden></div>
+    <div class="status" id="labelStatus" role="status" hidden></div>
     <ul class="label-list" id="labelList"></ul>
   </div>
 </main>

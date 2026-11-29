@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>
-.cr { max-width: 760px; margin: 0 auto; padding: 40px 16px 64px; display: grid; gap: 18px; }
+.cr { max-width: 760px; margin: 0 auto; padding: 40px 16px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 2px; }
 .tile .k { font-size: 12px; color: var(--muted); }
@@ -32,12 +32,14 @@
 </head>
 <body>
 <main class="cr">
-  <header>
+  <header class="utility-heading">
+    <a href="/" class="back-link">← ポスト検索に戻る</a>
     <h1>クレジット使用量</h1>
     <p class="lead">日ごと（日本時間）に使った検索のクレジットです。</p>
+    <a href="/up" class="back-link">1日の上限を変更 →</a>
   </header>
   <div class="status warn" id="needLogin" hidden>ログインが必要です。<a href="/">ポスト検索</a>でログインしてから、このページを開き直してください。</div>
-  <div class="status bad" id="err" hidden></div>
+  <div class="status bad" id="err" role="alert" hidden></div>
   <section id="body" hidden>
     <div class="tiles">
       <div class="tile"><span class="k">今日</span><span class="v" id="today">—</span></div>

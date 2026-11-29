@@ -42,6 +42,7 @@ async function checkSession() {
     showApp(me.loggedIn);
     $("acctName").textContent = me.account ? `ログイン中：${me.account}` : "";
     $("keyWarn").hidden = me.hasKey;
+    $("creditHistory").hidden = !me.admin;
     hasDb = !!me.hasDb;
   } catch (e) { showApp(false); }
 }
@@ -172,7 +173,7 @@ function render(shown, excluded, stats) {
       </div>` : ""}
     </article>`).join("")
     : stats.since
-      ? `<div class="empty">前回の同じ検索より後に、条件に合う新しい投稿はありませんでした。すべての期間を見直すときは「前回の検索より後の投稿だけ」のチェックを外してください。</div>`
+      ? `<div class="empty">絞り込んだ期間に新しい投稿はありませんでした。指定した期間全体を検索するには、「同じキーワードの前回の検索を基準に取得範囲を絞る」を外してください。</div>`
       : `<div class="empty">条件に合う投稿が見つかりませんでした。期間を延ばすか、コメント数の上限を上げるか、キーワードを足してください。</div>`;
 
   $("exSummary").textContent = `除外した投稿（${excluded.length}件）`;
@@ -453,7 +454,6 @@ async function attachInsights(containerId, filterId, statusId, posts) {
     card.dataset.worries = (ins.worries || []).join("|");
     card.dataset.distress = ins.distress || "none";
     card.dataset.score = String(leadScore(ins));
-    card.classList.toggle("low-fit", !isSupported(ins) || ins.openness === "closed" || !ins.is_seeker);
     card.classList.toggle("has-distress", card.dataset.distress !== "none");
     div.className = "insight";
     div.innerHTML = `
@@ -551,17 +551,17 @@ async function loadKeywords() {
     const per = r => (Number(r.seekers) > 0 ? Number(r.credits) / Number(r.seekers) : null);
     rows.sort((a, b) => (per(a) ?? Infinity) - (per(b) ?? Infinity) || Number(b.searches) - Number(a.searches));
     const vals = rows.map(per).filter(v => v != null);
-    const best = vals.length ? Math.min(...vals) : null, worst = vals.length > 1 ? Math.max(...vals) : null;
+    const best = vals.length ? Math.min(...vals) : null;
     $("kwBody").innerHTML = rows.length ? rows.map(r => {
       const p = per(r);
       const rate = Number(r.analyzed) > 0 ? Math.round(Number(r.seekers) / Number(r.analyzed) * 100) + "%" : "—";
       const waiting = Number(r.shown) - Number(r.analyzed);
-      const cls = p != null && p === best ? "best" : p != null && p === worst ? "worst" : "";
-      return `<tr data-kw="${esc(r.keywords)}" tabindex="0">
-        <td>${esc(r.keywords)}${waiting > 0 ? `<span class="pending">読み取り待ち${waiting}件</span>` : ""}</td>
+      const cls = p != null && p === best ? "best" : "";
+      return `<tr data-kw="${esc(r.keywords)}">
+        <td><button type="button" class="keyword-link">${esc(r.keywords)}</button>${waiting > 0 ? `<span class="pending">読み取り待ち${waiting}件</span>` : ""}</td>
         <td class="n">${r.searches}</td><td class="n">${Number(r.credits).toLocaleString()}</td>
         <td class="n">${r.shown}</td><td class="n">${r.seekers}</td><td class="n">${r.active}</td>
-        <td class="n">${rate}</td><td class="n ${cls}">${p == null ? "—" : Math.round(p).toLocaleString()}</td>
+        <td class="n">${rate}</td><td class="n ${cls}">${p == null ? "—" : Math.round(p).toLocaleString()}${cls ? '<span class="best-label">最少</span>' : ""}</td>
         <td>${r.last_at ? fmtTime(Date.parse(r.last_at) / 1000) : ""}</td></tr>`;
     }).join("") : `<tr><td colspan="9">まだ検索の記録がありません。</td></tr>`;
   } catch (e) {
@@ -574,8 +574,7 @@ function openKeyword(tr) {
   document.querySelector('.tab[data-view="search"]').click();
   $("q").focus();
 }
-$("kwBody").addEventListener("click", ev => { const tr = ev.target.closest("tr[data-kw]"); if (tr) openKeyword(tr); });
-$("kwBody").addEventListener("keydown", ev => { const tr = ev.target.closest("tr[data-kw]"); if (tr && ev.key === "Enter") openKeyword(tr); });
+$("kwBody").addEventListener("click", ev => { const tr = ev.target.closest(".keyword-link")?.closest("tr[data-kw]"); if (tr) openKeyword(tr); });
 
 // 心の不調のサインがある投稿への接し方の案内（売り込みをしないための注意書き）
 function distressNote(level) {
