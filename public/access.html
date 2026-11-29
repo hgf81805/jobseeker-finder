@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>
-.ac { max-width: 960px; margin: 0 auto; padding: 40px 16px 64px; display: grid; gap: 18px; }
+.ac { max-width: 960px; margin: 0 auto; padding: 40px 16px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .ac h2 { font-family: var(--font-display); font-size: 17px; margin: 8px 0 0; }
 .ac table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ac th, .ac td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
@@ -30,19 +30,20 @@
 .ac .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; }
 .ac .tools select, .ac .tools input { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
 .note { font-size: 12px; color: var(--muted); margin: 0; }
-#body { display: grid; gap: 12px; }
+#body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 #body[hidden] { display: none; }
 .ac h2:not(:first-child) { margin-top: 18px; }
 </style>
 </head>
 <body>
 <main class="ac">
-  <header>
+  <header class="utility-heading">
+    <a href="/" class="back-link">← ポスト検索に戻る</a>
     <h1>アクセス記録</h1>
     <p class="lead">このサイトを操作したIPアドレスと、その時刻・操作の記録です（直近90日）。</p>
   </header>
   <div class="status warn" id="needLogin" hidden>ログインが必要です。<a href="/">ポスト検索</a>でログインしてから、このページを開き直してください。</div>
-  <div class="status bad" id="err" hidden></div>
+  <div class="status bad" id="err" role="alert" hidden></div>
   <section id="body" hidden>
     <h2>IPアドレスごとのまとめ</h2>
     <div class="table-box"><table>
