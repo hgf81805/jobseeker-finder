@@ -52,6 +52,13 @@
     <p class="msg" id="msg" role="status"></p>
     <button class="btn-primary" id="save" type="submit" style="padding:12px">上限を保存</button>
   </form>
+
+  <section id="lineBox" hidden style="display:grid;gap:10px;margin-top:28px">
+    <h2 style="font-size:16px;margin:0">LINE通知</h2>
+    <p class="lead" style="margin:0">検索のたびに、誰が・どのキーワードで・何クレジット使ったかを LINE に送ります。設定ができたか、ここで試せます。</p>
+    <button type="button" class="btn-ghost" id="lineTest" style="justify-self:start">テスト通知を送る</button>
+    <p class="msg" id="lineMsg" role="status"></p>
+  </section>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -69,6 +76,7 @@ async function load() {
   const me = await fetch("/api/me", { credentials: "same-origin" }).then(x => x.json()).catch(() => ({}));
   if (!me.admin) { $("needLogin").textContent = "このページはメインアカウントだけが開けます。"; $("needLogin").hidden = false; return; }
   $("upForm").hidden = false;
+  $("lineBox").hidden = false;
   show(await r.json());
 }
 document.querySelectorAll(".preset").forEach(b => b.addEventListener("click", () => { $("limit").value = b.dataset.v; }));
@@ -84,6 +92,15 @@ $("upForm").addEventListener("submit", async ev => {
   } catch (e) {
     $("msg").className = "msg bad"; $("msg").textContent = e.message;
   } finally { $("save").disabled = false; }
+});
+$("lineTest").addEventListener("click", async () => {
+  $("lineTest").disabled = true; $("lineMsg").className = "msg"; $("lineMsg").textContent = "送っています…";
+  try {
+    const r = await fetch("/api/notify-test", { method: "POST", credentials: "same-origin" });
+    const d = await r.json().catch(() => ({}));
+    $("lineMsg").className = "msg " + (r.ok ? "ok" : "bad");
+    $("lineMsg").textContent = d.message || (r.ok ? "送りました。" : "送れませんでした。");
+  } finally { $("lineTest").disabled = false; }
 });
 load();
 </script>

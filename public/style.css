@@ -415,3 +415,4 @@ details.adv summary { width: fit-content; color: var(--accent); }
   .label-list .grow { display: none; }
   .card-labels .menu { position: static; margin-top: 5px; }
 }
+#lineBox[hidden] { display: none !important; }

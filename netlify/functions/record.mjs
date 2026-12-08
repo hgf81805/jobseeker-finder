@@ -1,15 +1,26 @@
 import { currentUser, unauthorized, json, readJson } from "../lib/auth.mjs";
 import { dbEnabled, rest } from "../lib/db.mjs";
+import { lineEnabled, buildSearchMessage, sendLine } from "../lib/notify.mjs";
 
 const int = v => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : 0);
 
 // 検索1回分の履歴と、表示した投稿（候補）と、存在確認で外れた投稿（業者・削除済み）を保存する
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
   const owner = currentUser(req);
   if (!owner) return unauthorized();
-  if (!dbEnabled()) return json(200, { saved: false });
   const { search = {}, items = [], skipped = [] } = await readJson(req);
+  // 検索のたびに LINE へ通知（保存の成否に関係なく送る）
+  if (lineEnabled()) {
+    const s = {
+      keywords: (Array.isArray(search.keywords) ? search.keywords : []).map(String).slice(0, 30),
+      days: int(search.days), maxReplies: int(search.maxReplies),
+      shown: int(search.shown), excluded: int(search.excluded), credits: int(search.credits),
+    };
+    const task = buildSearchMessage({ req, context, owner, search: s }).then(sendLine).catch(() => {});
+    if (context && typeof context.waitUntil === "function") context.waitUntil(task); else await task;
+  }
+  if (!dbEnabled()) return json(200, { saved: false });
   try {
     const [row] = await rest("searches", {
       method: "POST",

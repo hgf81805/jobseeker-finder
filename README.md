@@ -17,6 +17,8 @@ Threads の日本語投稿から、転職を考えている本人のつぶやき
 | `LOGIN_HASH` | 許可するメールアドレスとパスワードの組のハッシュ |
 | `LOGIN_SALT` | ハッシュのソルト（`jf-login-v1`） |
 | `LOGIN2_PASSWORD` | サブアカウント（hgf51805@gmail.com）のパスワード（8文字以上）。未設定ならサブアカウントではログインできない |
+| `LINE_CHANNEL_TOKEN` | LINE公式アカウント（Messaging API）のチャネルアクセストークン（長期）。検索のたびの通知に使う（任意） |
+| `LINE_NOTIFY_TO` | 通知を受け取る LINE のユーザーID（U で始まる33文字。複数はカンマ区切り）（任意） |
 | `SESSION_SECRET` | ログイン Cookie の署名用のランダムな文字列 |
 | `SUPABASE_URL` | Supabase の Project URL（任意。無ければ候補一覧と1日の上限は無効） |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase の service_role キー（サーバー専用。画面側には出さない） |
@@ -43,3 +45,9 @@ Threads の日本語投稿から、転職を考えている本人のつぶやき
 - 1日のクレジット上限は2つの合計で数える（同じ throk 契約のため）。`usage_log.owner` で内訳が分かる。
 - `/up`・`/credits`・`/access` はメインアカウントだけが開ける。
 - 移行は `supabase/migrate-accounts.sql`（それまでのデータはすべて `main`）。
+
+## LINE通知
+
+- 検索のたびに（`/api/record` を受けたとき）、アカウント・キーワード・条件・表示/除外件数・使ったクレジット・今日の合計・IP（登録名）を LINE に送る。
+- 送り先は Messaging API の push（無料のコミュニケーションプランは月200通まで）。`LINE_CHANNEL_TOKEN` と `LINE_NOTIFY_TO` が無ければ送らない。
+- `/up` の「テスト通知を送る」で設定を確かめられる（メインアカウントだけ）。
