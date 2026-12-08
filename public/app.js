@@ -42,7 +42,6 @@ async function checkSession() {
     showApp(me.loggedIn);
     $("acctName").textContent = me.account ? `ログイン中：${me.account}` : "";
     $("keyWarn").hidden = me.hasKey;
-    $("creditHistory").hidden = !me.admin;
     hasDb = !!me.hasDb;
   } catch (e) { showApp(false); }
 }
