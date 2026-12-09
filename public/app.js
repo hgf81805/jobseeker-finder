@@ -815,9 +815,7 @@ async function loadOutreach() {
     $("orWeeks").innerHTML = weeks.map((w, i) => row(wk(w), w, i === 0)).join("");
     $("orMonths").innerHTML = months.map((m, i) => row(ym(m.ym), m, i === 0)).join("");
     const upd = d.updated_at ? new Date(d.updated_at).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
-    const url = /^https:\/\//.test(d.page_url || "") ? d.page_url : "";
-    $("orNote").innerHTML = `更新 ${esc(upd)}（threads-bot の夜間処理が毎晩更新）。声かけ＝他人の投稿への返信と、自分の投稿に付いたコメントへの返信のうち、その人に初めて話しかけたもの。日数＝声かけした日の数。` +
-      (url ? ` 1件ずつの中身と判定基準は <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">threads-bot の声かけ記録</a> で見られます。` : "");
+    $("orNote").innerHTML = `更新 ${esc(upd)}（threads-bot の夜間処理が毎晩更新）。声かけ＝他人の投稿への返信と、自分の投稿に付いたコメントへの返信のうち、その人に初めて話しかけたもの。日数＝声かけした日の数。`;
     $("orBody").hidden = false;
   } catch (e) {
     st.className = "status bad"; st.textContent = e.message || "読み込めませんでした。"; st.hidden = false;
