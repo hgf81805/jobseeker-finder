@@ -61,7 +61,7 @@ export default async (req) => {
         const it = (w.items || []).find(x => x.link && x.link === link);
         if (it) { hit = it; week = w; break; }
       }
-      if (!hit) return json(404, { error: "not_found", message: "その声かけが見つかりません（直近12週のものだけ直せます）。" });
+      if (!hit) return json(404, { error: "not_found", message: "その声かけが見つかりません（直近8週のものだけ直せます）。" });
       const before = hit.kind;
       hit.manual = kind;
       hit.kind = kind || hit.auto || "初回";
