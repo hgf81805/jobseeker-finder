@@ -846,15 +846,14 @@ function renderOutreach(d) {
       $("orShowCont").textContent = orState.showCont ? "続きのやり取りを隠す" : "続きのやり取りも表示";
       $("orItems").innerHTML = items.length ? items.map(x => {
         const at = (x.at || "").replace("T", " ").slice(0, 16);
-        const link = safeUrl(x.link), target = safeUrl(x.target);
+        const link = safeUrl(x.link);
         return `<article class="or-item${x.kind === "続き" || x.kind === "対象外" ? " or-item-cont" : ""}">
           <div class="or-item-head"><span class="or-at">${esc(at)}</span>${kindPill(x.kind || "初回")}
             <span class="or-item-right">${x.place === "comment" ? '<span class="or-pill or-pill-comment">コメント返し</span>' : ""}${x.to_user ? `<span class="or-to">→ @${esc(x.to_user)}</span>` : ""}</span></div>
           <p class="or-text">${esc(x.text || "")}</p>
           <div class="or-item-links">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">自分の返信を開く</a>` : ""}
-            ${target ? `<span class="or-target"><span class="k">返信先</span><a href="${esc(target)}" target="_blank" rel="noopener">返信先を開く</a></span>` : ""}
             ${x.kind === "初回" && link ? `<button type="button" class="or-excl" data-link="${esc(link)}" data-kind="対象外">初回から外す</button>` : ""}
-            ${x.kind === "対象外" && link ? `<button type="button" class="or-excl" data-link="${esc(link)}" data-kind="">戻す</button>` : ""}</div>
+            ${x.kind !== "初回" && link ? `<button type="button" class="or-excl" data-link="${esc(link)}" data-kind="${x.kind === "対象外" && x.auto === "初回" ? "" : "初回"}">初回に戻す</button>` : ""}</div>
         </article>`;
       }).join("") : `<div class="empty">この週の声かけはありません。</div>`;
     };

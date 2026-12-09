@@ -4,10 +4,10 @@ import { dbEnabled, rest } from "../lib/db.mjs";
 // 声かけ数（転職の Threads アカウントが、他人の投稿やコメントへ自分から声をかけた数）。
 // 集計は threads-bot の夜間処理（scripts/hrnp/outreach_log.py）が毎晩 app_settings の outreach_summary に書く。
 //   GET  … 集計を読む
-//   POST … 1件を「初回の声かけから外す」（kind: "対象外"）／「戻す」（kind: ""）。
+//   POST … 1件を「初回の声かけから外す」（kind: "対象外"）／「初回に戻す」（kind: "初回"、自動の判定が初回なら ""）。
 //          集計をその場で数え直して画面にすぐ反映し、outreach_overrides にも残す。
 //          threads-bot の夜間処理がそれをシートの「種類（手で直す）」列に取り込み、以後はシートが正本になる。
-const KINDS = ["", "対象外"];
+const KINDS = ["", "対象外", "初回"];
 
 function contrib(it, kind) {
   const f = kind === "初回";
