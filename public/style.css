@@ -431,3 +431,11 @@ details.adv summary { width: fit-content; color: var(--accent); }
 .or-table .n { text-align: right; font-variant-numeric: tabular-nums; }
 .or-table tr.or-cur td { background: var(--accent-soft); }
 @media (max-width: 560px) { .or-tiles { grid-template-columns: 1fr; } }
+.or-toggle { background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.or-toggle:hover { color: var(--accent); }
+.or-caret { display: inline-block; font-size: 11px; color: var(--muted); transition: transform .15s; }
+.or-toggle[aria-expanded="true"] .or-caret { transform: rotate(90deg); }
+.or-table tr.or-day td { font-size: 12px; color: var(--muted); padding-top: 5px; padding-bottom: 5px; background: var(--bg); }
+.or-table tr.or-day td:first-child { padding-left: 32px; }
+.or-table tr.or-day td.n { color: var(--ink); }
+.or-table tr.or-future td { opacity: .5; }

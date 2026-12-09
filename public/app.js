@@ -812,10 +812,24 @@ async function loadOutreach() {
       tile("今週", weeks[0], weeks[0] ? wk(weeks[0]) : "") +
       tile("先週", weeks[1], weeks[1] ? wk(weeks[1]) : "") +
       tile("今月", months[0], months[0] ? ym(months[0].ym) : "");
-    $("orWeeks").innerHTML = weeks.map((w, i) => row(wk(w), w, i === 0)).join("");
+    // 週の行を押すと、その下に月〜日の日ごとの行が開く（最初は今週だけ開いておく）
+    const DOW = "月火水木金土日";
+    $("orWeeks").innerHTML = weeks.map((w, i) => {
+      const open = i === 0, gid = `orDays${i}`;
+      const head = `<tr class="or-week${i === 0 ? " or-cur" : ""}"><td><button type="button" class="or-toggle" aria-expanded="${open}" aria-controls="${gid}">` +
+        `<span class="or-caret" aria-hidden="true">▸</span>${esc(wk(w))}</button></td><td class="n"><b>${Number(w.firsts)}</b></td><td class="n">${Number(w.days)}</td></tr>`;
+      const days = (w.daily || []).map((d, k) => `<tr class="or-day${d.future ? " or-future" : ""}" data-group="${gid}"${open ? "" : " hidden"}>` +
+        `<td>${esc(md(d.date))}（${DOW[k]}）</td><td class="n">${d.future ? "—" : Number(d.firsts)}</td><td class="n"></td></tr>`).join("");
+      return head + days;
+    }).join("");
+    $("orWeeks").querySelectorAll(".or-toggle").forEach(b => b.addEventListener("click", () => {
+      const open = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", String(open));
+      $("orWeeks").querySelectorAll(`tr[data-group="${b.getAttribute("aria-controls")}"]`).forEach(tr => { tr.hidden = !open; });
+    }));
     $("orMonths").innerHTML = months.map((m, i) => row(ym(m.ym), m, i === 0)).join("");
     const upd = d.updated_at ? new Date(d.updated_at).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
-    $("orNote").innerHTML = `更新 ${esc(upd)}（threads-bot の夜間処理が毎晩更新）。声かけ＝他人の投稿への返信と、自分の投稿に付いたコメントへの返信のうち、その人に初めて話しかけたもの。日数＝声かけした日の数。`;
+    $("orNote").innerHTML = `更新 ${esc(upd)}（threads-bot の夜間処理が毎晩更新）。声かけ＝他人の投稿への返信と、自分の投稿に付いたコメントへの返信のうち、その人に初めて話しかけたもの。日数＝声かけした日の数。週を押すと日ごとの数が開きます。`;
     $("orBody").hidden = false;
   } catch (e) {
     st.className = "status bad"; st.textContent = e.message || "読み込めませんでした。"; st.hidden = false;
