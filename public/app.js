@@ -822,14 +822,42 @@ async function loadOutreach() {
         `<td>${esc(md(d.date))}（${DOW[k]}）</td><td class="n">${d.future ? "—" : Number(d.firsts)}</td><td class="n"></td></tr>`).join("");
       return head + days;
     }).join("");
-    $("orWeeks").querySelectorAll(".or-toggle").forEach(b => b.addEventListener("click", () => {
+    // 週ごとの声かけの一覧（threads-bot の声かけ記録と同じ形。ここでは見るだけ）
+    let listWeek = 0, showCont = false;
+    const kindPill = k => `<span class="or-pill ${k === "続き" ? "or-pill-cont" : "or-pill-first"}">${esc(k)}</span>`;
+    const safeUrl = u => /^https:\/\/(www\.)?threads\.(com|net)\//.test(u || "") ? u : "";
+    const renderList = () => {
+      const w = weeks[listWeek];
+      if (!w) { $("orItems").innerHTML = ""; return; }
+      const all = w.items || [];
+      const items = showCont ? all : all.filter(x => x.kind !== "続き");
+      $("orListTitle").textContent = `${md(w.start)}（月）〜${md(w.end)}（日）の声かけ`;
+      $("orListMeta").textContent = `新しい順・${items.length}件`;
+      $("orShowCont").setAttribute("aria-pressed", String(showCont));
+      $("orShowCont").textContent = showCont ? "続きのやり取りを隠す" : "続きのやり取りも表示";
+      $("orItems").innerHTML = items.length ? items.map(x => {
+        const at = (x.at || "").replace("T", " ").slice(0, 16);
+        const link = safeUrl(x.link), target = safeUrl(x.target);
+        return `<article class="or-item${x.kind === "続き" ? " or-item-cont" : ""}">
+          <div class="or-item-head"><span class="or-at">${esc(at)}</span>${kindPill(x.kind || "初回")}
+            <span class="or-item-right">${x.place === "comment" ? '<span class="or-pill or-pill-comment">コメント返し</span>' : ""}${x.to_user ? `<span class="or-to">→ @${esc(x.to_user)}</span>` : ""}</span></div>
+          <p class="or-text">${esc(x.text || "")}</p>
+          <div class="or-item-links">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">自分の返信を開く</a>` : ""}
+            <span class="or-target"><span class="k">返信先</span>${target ? `<a href="${esc(target)}" target="_blank" rel="noopener">返信先を開く</a>` : '<span class="none">未記入</span>'}</span></div>
+        </article>`;
+      }).join("") : `<div class="empty">この週の声かけはありません。</div>`;
+    };
+    $("orShowCont").onclick = () => { showCont = !showCont; renderList(); };
+    renderList();
+    $("orWeeks").querySelectorAll(".or-toggle").forEach((b, i) => b.addEventListener("click", () => {
       const open = b.getAttribute("aria-expanded") !== "true";
       b.setAttribute("aria-expanded", String(open));
       $("orWeeks").querySelectorAll(`tr[data-group="${b.getAttribute("aria-controls")}"]`).forEach(tr => { tr.hidden = !open; });
+      if (open) { listWeek = i; renderList(); }
     }));
     $("orMonths").innerHTML = months.map((m, i) => row(ym(m.ym), m, i === 0)).join("");
     const upd = d.updated_at ? new Date(d.updated_at).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
-    $("orNote").innerHTML = `更新 ${esc(upd)}（threads-bot の夜間処理が毎晩更新）。声かけ＝他人の投稿への返信と、自分の投稿に付いたコメントへの返信のうち、その人に初めて話しかけたもの。日数＝声かけした日の数。週を押すと日ごとの数が開きます。`;
+    $("orNote").innerHTML = `更新 ${esc(upd)}（threads-bot の夜間処理が毎晩更新）。声かけ＝他人の投稿への返信と、自分の投稿に付いたコメントへの返信のうち、その人に初めて話しかけたもの。日数＝声かけした日の数。週を押すと日ごとの数と、その週の声かけが出ます。`;
     $("orBody").hidden = false;
   } catch (e) {
     st.className = "status bad"; st.textContent = e.message || "読み込めませんでした。"; st.hidden = false;
