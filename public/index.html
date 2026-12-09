@@ -59,6 +59,7 @@
     <button type="button" class="tab" data-view="list" aria-controls="viewList" aria-pressed="false">候補一覧</button>
     <button type="button" class="tab" data-view="kw" aria-controls="viewKw" aria-pressed="false">キーワード成績</button>
     <button type="button" class="tab" data-view="labels" aria-controls="viewLabels" aria-pressed="false">ラベル</button>
+    <button type="button" class="tab" data-view="outreach" aria-controls="viewOutreach" aria-pressed="false">声かけ数</button>
   </nav>
 
   <div class="status warn" id="keyWarn" hidden>検索用の APIキーがサーバーにまだ設定されていません。Netlify の環境変数を設定し、再デプロイしてください（設定する名前は README に記載）。</div>
@@ -208,6 +209,27 @@
     </form>
     <div class="status" id="labelStatus" role="status" hidden></div>
     <ul class="label-list" id="labelList"></ul>
+  </div>
+  <div class="view" id="viewOutreach" hidden>
+    <header class="view-heading">
+      <h2>声かけ数</h2>
+      <p class="lead">Threads（転職・人間関係のアカウント）で、他人の投稿やコメントへ自分から声をかけた数です。同じ相手とのやり取りが続いても1件と数えます。</p>
+    </header>
+    <div class="status" id="orStatus" role="status" hidden></div>
+    <div id="orBody" hidden>
+      <div class="or-tiles" id="orTiles"></div>
+      <h3 class="or-h">週ごと（月曜〜日曜・直近12週）</h3>
+      <div class="table-box" role="region" aria-label="週ごとの声かけ数" tabindex="0"><table class="or-table">
+        <thead><tr><th scope="col">週</th><th scope="col" class="n">声かけ</th><th scope="col" class="n">うちコメント返し</th><th scope="col" class="n">会話になった</th><th scope="col" class="n">率</th><th scope="col" class="n">日数</th></tr></thead>
+        <tbody id="orWeeks"></tbody>
+      </table></div>
+      <h3 class="or-h">月ごと</h3>
+      <div class="table-box" role="region" aria-label="月ごとの声かけ数" tabindex="0"><table class="or-table">
+        <thead><tr><th scope="col">月</th><th scope="col" class="n">声かけ</th><th scope="col" class="n">うちコメント返し</th><th scope="col" class="n">会話になった</th><th scope="col" class="n">率</th><th scope="col" class="n">日数</th></tr></thead>
+        <tbody id="orMonths"></tbody>
+      </table></div>
+      <p class="hint-kw" id="orNote"></p>
+    </div>
   </div>
 </main>
 

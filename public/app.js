@@ -278,9 +278,11 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
   $("viewList").hidden = t.dataset.view !== "list";
   $("viewKw").hidden = t.dataset.view !== "kw";
   $("viewLabels").hidden = t.dataset.view !== "labels";
+  $("viewOutreach").hidden = t.dataset.view !== "outreach";
   if (t.dataset.view === "list") loadList();
   if (t.dataset.view === "labels") loadLabels();
   if (t.dataset.view === "kw") loadKeywords();
+  if (t.dataset.view === "outreach") loadOutreach();
 }));
 
 let listStatus = "not_vendor"; // 候補一覧の最初の絞り込みは「業者以外」
@@ -791,3 +793,34 @@ $("labelList").addEventListener("change", async ev => {
     renderLabelList();
   }
 });
+
+// 声かけ数（threads-bot の夜間処理が書いた集計を表示するだけ）
+async function loadOutreach() {
+  const st = $("orStatus");
+  if (!hasDb) { st.className = "status warn"; st.textContent = "データベースが設定されていないため、声かけ数は表示できません。"; st.hidden = false; return; }
+  st.className = "status info"; st.textContent = "読み込み中…"; st.hidden = false;
+  try {
+    const d = await api("/api/outreach");
+    st.hidden = true;
+    const rate = x => (x.firsts ? `${Math.round(x.conversed / x.firsts * 100)}%` : "—");
+    const md = s => { const [, m, dd] = s.split("-").map(Number); return `${m}/${dd}`; };
+    const wk = w => `${md(w.start)}（月）〜${md(w.end)}（日）`;
+    const ym = s => { const [y, m] = s.split("-").map(Number); return `${y}年${m}月`; };
+    const row = (label, x, cur) => `<tr${cur ? ' class="or-cur"' : ""}><td>${esc(label)}</td><td class="n"><b>${Number(x.firsts)}</b></td><td class="n">${Number(x.comment || 0)}</td><td class="n">${Number(x.conversed)}</td><td class="n">${rate(x)}</td><td class="n">${Number(x.days)}</td></tr>`;
+    const weeks = d.weeks || [], months = d.months || [];
+    const tile = (k, x, sub) => `<div class="or-tile"><span class="k">${esc(k)}</span><span class="v">${x ? Number(x.firsts) : "—"}<small> 件</small></span><span class="d">${esc(sub)}</span></div>`;
+    $("orTiles").innerHTML =
+      tile("今週", weeks[0], weeks[0] ? `${wk(weeks[0])}・会話 ${weeks[0].conversed}件` : "") +
+      tile("先週", weeks[1], weeks[1] ? `${wk(weeks[1])}・会話 ${weeks[1].conversed}件` : "") +
+      tile("今月", months[0], months[0] ? `${ym(months[0].ym)}・会話になった率 ${rate(months[0])}` : "");
+    $("orWeeks").innerHTML = weeks.map((w, i) => row(wk(w), w, i === 0)).join("");
+    $("orMonths").innerHTML = months.map((m, i) => row(ym(m.ym), m, i === 0)).join("");
+    const upd = d.updated_at ? new Date(d.updated_at).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+    const url = /^https:\/\//.test(d.page_url || "") ? d.page_url : "";
+    $("orNote").innerHTML = `更新 ${esc(upd)}（threads-bot の夜間処理が毎晩更新）。声かけ＝他人の投稿への返信と、自分の投稿に付いたコメントへの返信のうち、その人に初めて話しかけたもの。会話になった＝相手から返信が付いたもの。` +
+      (url ? ` 1件ずつの中身と判定基準は <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">threads-bot の声かけ記録</a> で見られます。` : "");
+    $("orBody").hidden = false;
+  } catch (e) {
+    st.className = "status bad"; st.textContent = e.message || "読み込めませんでした。"; st.hidden = false;
+  }
+}

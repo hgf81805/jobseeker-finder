@@ -416,3 +416,18 @@ details.adv summary { width: fit-content; color: var(--accent); }
   .card-labels .menu { position: static; margin-top: 5px; }
 }
 #lineBox[hidden] { display: none !important; }
+
+/* 声かけ数 */
+.or-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+.or-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 2px; }
+.or-tile .k { font-size: 12px; color: var(--muted); }
+.or-tile .v { font-family: var(--font-display); font-size: 26px; font-variant-numeric: tabular-nums; }
+.or-tile .v small { font-size: 13px; color: var(--muted); font-family: var(--font-body); }
+.or-tile .d { font-size: 12px; color: var(--muted); }
+.or-h { font-size: 14px; margin: 18px 0 8px; }
+.or-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.or-table th, .or-table td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.or-table th { color: var(--muted); font-weight: 500; background: var(--bg); }
+.or-table .n { text-align: right; font-variant-numeric: tabular-nums; }
+.or-table tr.or-cur td { background: var(--accent-soft); }
+@media (max-width: 560px) { .or-tiles { grid-template-columns: 1fr; } }
