@@ -800,8 +800,17 @@ async function loadOutreach() {
   if (!hasDb) { st.className = "status warn"; st.textContent = "データベースが設定されていないため、声かけ数は表示できません。"; st.hidden = false; return; }
   st.className = "status info"; st.textContent = "読み込み中…"; st.hidden = false;
   try {
-    const d = await api("/api/outreach");
+    renderOutreach(await api("/api/outreach"));
     st.hidden = true;
+  } catch (e) {
+    st.className = "status bad"; st.textContent = e.message || "読み込めませんでした。"; st.hidden = false;
+  }
+}
+
+// 週ごとの一覧で選んでいる週と「続きも表示」の状態（外す／戻すの後に描き直しても保つ）
+const orState = { week: 0, showCont: false };
+function renderOutreach(d) {
+  {
     const md = s => { const [, m, dd] = s.split("-").map(Number); return `${m}/${dd}`; };
     const wk = w => `${md(w.start)}（月）〜${md(w.end)}（日）`;
     const ym = s => { const [y, m] = s.split("-").map(Number); return `${y}年${m}月`; };
@@ -815,7 +824,7 @@ async function loadOutreach() {
     // 週の行を押すと、その下に月〜日の日ごとの行が開く（最初は今週だけ開いておく）
     const DOW = "月火水木金土日";
     $("orWeeks").innerHTML = weeks.map((w, i) => {
-      const open = i === 0, gid = `orDays${i}`;
+      const open = i === 0 || i === orState.week, gid = `orDays${i}`;
       const head = `<tr class="or-week${i === 0 ? " or-cur" : ""}"><td><button type="button" class="or-toggle" aria-expanded="${open}" aria-controls="${gid}">` +
         `<span class="or-caret" aria-hidden="true">▸</span>${esc(wk(w))}</button></td><td class="n"><b>${Number(w.firsts)}</b></td><td class="n">${Number(w.days)}</td></tr>`;
       const days = (w.daily || []).map((d, k) => `<tr class="or-day${d.future ? " or-future" : ""}" data-group="${gid}"${open ? "" : " hidden"}>` +
@@ -823,43 +832,55 @@ async function loadOutreach() {
       return head + days;
     }).join("");
     // 週ごとの声かけの一覧（threads-bot の声かけ記録と同じ形。ここでは見るだけ）
-    let listWeek = 0, showCont = false;
-    const kindPill = k => `<span class="or-pill ${k === "続き" ? "or-pill-cont" : "or-pill-first"}">${esc(k)}</span>`;
+    const pending = new Set();
+    const kindPill = k => `<span class="or-pill ${k === "初回" ? "or-pill-first" : "or-pill-cont"}">${esc(k)}</span>`;
     const safeUrl = u => /^https:\/\/(www\.)?threads\.(com|net)\//.test(u || "") ? u : "";
     const renderList = () => {
-      const w = weeks[listWeek];
+      const w = weeks[orState.week];
       if (!w) { $("orItems").innerHTML = ""; return; }
       const all = w.items || [];
-      const items = showCont ? all : all.filter(x => x.kind !== "続き");
+      const items = orState.showCont ? all : all.filter(x => x.kind !== "続き");
       $("orListTitle").textContent = `${md(w.start)}（月）〜${md(w.end)}（日）の声かけ`;
       $("orListMeta").textContent = `新しい順・${items.length}件`;
-      $("orShowCont").setAttribute("aria-pressed", String(showCont));
-      $("orShowCont").textContent = showCont ? "続きのやり取りを隠す" : "続きのやり取りも表示";
+      $("orShowCont").setAttribute("aria-pressed", String(orState.showCont));
+      $("orShowCont").textContent = orState.showCont ? "続きのやり取りを隠す" : "続きのやり取りも表示";
       $("orItems").innerHTML = items.length ? items.map(x => {
         const at = (x.at || "").replace("T", " ").slice(0, 16);
         const link = safeUrl(x.link), target = safeUrl(x.target);
-        return `<article class="or-item${x.kind === "続き" ? " or-item-cont" : ""}">
+        return `<article class="or-item${x.kind === "続き" || x.kind === "対象外" ? " or-item-cont" : ""}">
           <div class="or-item-head"><span class="or-at">${esc(at)}</span>${kindPill(x.kind || "初回")}
             <span class="or-item-right">${x.place === "comment" ? '<span class="or-pill or-pill-comment">コメント返し</span>' : ""}${x.to_user ? `<span class="or-to">→ @${esc(x.to_user)}</span>` : ""}</span></div>
           <p class="or-text">${esc(x.text || "")}</p>
           <div class="or-item-links">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">自分の返信を開く</a>` : ""}
-            <span class="or-target"><span class="k">返信先</span>${target ? `<a href="${esc(target)}" target="_blank" rel="noopener">返信先を開く</a>` : '<span class="none">未記入</span>'}</span></div>
+            ${target ? `<span class="or-target"><span class="k">返信先</span><a href="${esc(target)}" target="_blank" rel="noopener">返信先を開く</a></span>` : ""}
+            ${x.kind === "初回" && link ? `<button type="button" class="or-excl" data-link="${esc(link)}" data-kind="対象外">初回から外す</button>` : ""}
+            ${x.kind === "対象外" && link ? `<button type="button" class="or-excl" data-link="${esc(link)}" data-kind="">戻す</button>` : ""}</div>
         </article>`;
       }).join("") : `<div class="empty">この週の声かけはありません。</div>`;
     };
-    $("orShowCont").onclick = () => { showCont = !showCont; renderList(); };
+    $("orShowCont").onclick = () => { orState.showCont = !orState.showCont; renderList(); };
+    // 「初回から外す」「戻す」。保存すると数え直した集計が返ってくるので、それで描き直す
+    $("orItems").onclick = async ev => {
+      const b = ev.target.closest(".or-excl");
+      if (!b || pending.has(b.dataset.link)) return;
+      pending.add(b.dataset.link); b.disabled = true;
+      try {
+        renderOutreach(await api("/api/outreach", { link: b.dataset.link, kind: b.dataset.kind }));
+      } catch (e) {
+        b.disabled = false;
+        alertInline(b.parentElement, "保存できませんでした");
+      } finally { pending.delete(b.dataset.link); }
+    };
     renderList();
     $("orWeeks").querySelectorAll(".or-toggle").forEach((b, i) => b.addEventListener("click", () => {
       const open = b.getAttribute("aria-expanded") !== "true";
       b.setAttribute("aria-expanded", String(open));
       $("orWeeks").querySelectorAll(`tr[data-group="${b.getAttribute("aria-controls")}"]`).forEach(tr => { tr.hidden = !open; });
-      if (open) { listWeek = i; renderList(); }
+      if (open) { orState.week = i; renderList(); }
     }));
     $("orMonths").innerHTML = months.map((m, i) => row(ym(m.ym), m, i === 0)).join("");
     const upd = d.updated_at ? new Date(d.updated_at).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
     $("orNote").innerHTML = `更新 ${esc(upd)}（threads-bot の夜間処理が毎晩更新）。声かけ＝他人の投稿への返信と、自分の投稿に付いたコメントへの返信のうち、その人に初めて話しかけたもの。日数＝声かけした日の数。週を押すと日ごとの数と、その週の声かけが出ます。`;
     $("orBody").hidden = false;
-  } catch (e) {
-    st.className = "status bad"; st.textContent = e.message || "読み込めませんでした。"; st.hidden = false;
   }
 }

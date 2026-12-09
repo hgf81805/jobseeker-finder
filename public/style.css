@@ -458,3 +458,7 @@ details.adv summary { width: fit-content; color: var(--accent); }
 .or-item-links a { color: var(--accent); }
 .or-target { display: inline-flex; gap: 8px; }
 .or-target .k, .or-target .none { color: var(--muted); }
+.or-excl { margin-left: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 12px; color: var(--ink); cursor: pointer; }
+.or-excl:hover { border-color: var(--accent); color: var(--accent); }
+.or-excl:disabled { opacity: .5; cursor: default; }
+.or-item-links { align-items: center; }
