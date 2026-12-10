@@ -833,7 +833,7 @@ function renderOutreach(d) {
     }).join("");
     // 週ごとの声かけの一覧（threads-bot の声かけ記録と同じ形。ここでは見るだけ）
     const pending = new Set();
-    const kindPill = k => `<span class="or-pill ${k === "初回" ? "or-pill-first" : "or-pill-cont"}">${esc(k)}</span>`;
+    const kindPill = k => `<span class="or-pill ${k === "初回" ? "or-pill-first" : "or-pill-cont"}">${esc(k === "初回" ? "初回声かけ" : k)}</span>`; // 表示だけ「初回声かけ」（データの値は「初回」のまま）
     const safeUrl = u => /^https:\/\/(www\.)?threads\.(com|net)\//.test(u || "") ? u : "";
     const renderList = () => {
       const w = weeks[orState.week];
