@@ -852,13 +852,13 @@ function renderOutreach(d) {
             <span class="or-item-right">${x.place === "comment" ? '<span class="or-pill or-pill-comment">コメント返し</span>' : ""}${x.to_user ? `<span class="or-to">→ @${esc(x.to_user)}</span>` : ""}</span></div>
           <p class="or-text">${esc(x.text || "")}</p>
           <div class="or-item-links">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">自分の返信を開く</a>` : ""}
-            ${x.kind === "初回" && link ? `<button type="button" class="or-excl" data-link="${esc(link)}" data-kind="対象外">初回から外す</button>` : ""}
+            ${x.kind === "初回" && link ? `<button type="button" class="or-excl" data-link="${esc(link)}" data-kind="対象外">初回声かけから外す</button>` : ""}
             ${x.kind !== "初回" && link ? `<button type="button" class="or-excl" data-link="${esc(link)}" data-kind="${x.kind === "対象外" && x.auto === "初回" ? "" : "初回"}">初回に戻す</button>` : ""}</div>
         </article>`;
       }).join("") : `<div class="empty">この週の声かけはありません。</div>`;
     };
     $("orShowCont").onclick = () => { orState.showCont = !orState.showCont; renderList(); };
-    // 「初回から外す」「戻す」。保存すると数え直した集計が返ってくるので、それで描き直す
+    // 「初回声かけから外す」「戻す」。保存すると数え直した集計が返ってくるので、それで描き直す
     $("orItems").onclick = async ev => {
       const b = ev.target.closest(".or-excl");
       if (!b || pending.has(b.dataset.link)) return;

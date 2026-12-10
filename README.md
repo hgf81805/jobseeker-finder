@@ -37,8 +37,8 @@ Threads の日本語投稿から、転職を考えている本人のつぶやき
 
 同じキーワードを前に検索していれば、その1日前より後の投稿だけを取る（画面のチェックで切り替え）。
 - `post_insights`：AI（Claude）が投稿から読み取った内容。同じ投稿は二度分析しない
-- `app_settings` の `outreach_summary`：「声かけ数」タブに出す集計（週ごと・月ごと・週ごとの1件ずつ）。threads-bot が毎晩書く。このアプリで書き換えるのは「初回から外す／戻す」を押した時の数え直しだけ。
-- `app_settings` の `outreach_overrides`：「初回から外す／戻す」を押した記録（{自分の返信リンク: "対象外" または ""}）。threads-bot の夜間処理がシートに取り込んだら消す。
+- `app_settings` の `outreach_summary`：「声かけ数」タブに出す集計（週ごと・月ごと・週ごとの1件ずつ）。threads-bot が毎晩書く。このアプリで書き換えるのは「初回声かけから外す／戻す」を押した時の数え直しだけ。
+- `app_settings` の `outreach_overrides`：「初回声かけから外す／戻す」を押した記録（{自分の返信リンク: "対象外" または ""}）。threads-bot の夜間処理がシートに取り込んだら消す。
   書くのは threads-bot の夜間処理（`scripts/hrnp/outreach_log.py`）で、毎晩上書きする。
   1件ずつの中身・判定基準・返信先リンクの入力は threads-bot の「声かけ記録」ページ（https://threads-bot.netlify.app/outreach）。
 
