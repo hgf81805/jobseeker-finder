@@ -1,27 +1,32 @@
-import { currentUser, unauthorized, json, readJson } from "../lib/auth.mjs";
+import { requireUser, ownerFilter } from "../lib/guard.mjs";
+import { json, readJson, methodNotAllowed, asArray, isCode, isUsername } from "../lib/http.mjs";
 import { dbEnabled, rest, inList } from "../lib/db.mjs";
 
+const NONE = { enabled: false, codes: {}, skipped: {}, vendors: [] };
+
 // 登録済みの投稿・前に外した投稿（業者・削除済み）・業者と分かっている投稿者を返す（存在確認の前に外してクレジットを節約する）
-export default async (req) => {
-  if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
-  const owner = currentUser(req);
-  if (!owner) return unauthorized();
-  if (!dbEnabled()) return json(200, { enabled: false, codes: {}, skipped: {}, vendors: [] });
+export default async (req, context) => {
+  if (req.method !== "POST") return methodNotAllowed();
+  const { owner, res } = await requireUser(req, context);
+  if (res) return res;
+  if (!dbEnabled()) return json(200, NONE);
   const body = await readJson(req);
-  const codes = (Array.isArray(body.codes) ? body.codes : []).map(String).filter(c => /^[A-Za-z0-9_-]{5,20}$/.test(c)).slice(0, 100);
-  const usernames = (Array.isArray(body.usernames) ? body.usernames : []).map(String).filter(u => /^[A-Za-z0-9._]{1,40}$/.test(u)).slice(0, 100);
+  const codes = asArray(body.codes).map(String).filter(isCode).slice(0, 100);
+  const usernames = asArray(body.usernames).map(String).filter(isUsername).slice(0, 100);
+  const mine = ownerFilter(owner);
+  const inCodes = `in.${encodeURIComponent(inList(codes))}`;
   try {
-    const known = codes.length ? await rest(`candidates?select=code,status&owner=eq.${owner}&code=in.${encodeURIComponent(inList(codes))}`) : [];
-    const skipped = codes.length ? await rest(`skipped_posts?select=code,reason&owner=eq.${owner}&code=in.${encodeURIComponent(inList(codes))}`) : [];
-    const vendors = usernames.length ? await rest(`authors?select=username&owner=eq.${owner}&is_vendor=eq.true&username=in.${encodeURIComponent(inList(usernames))}`) : [];
+    const known = codes.length ? await rest(`candidates?select=code,status&${mine}&code=${inCodes}`) : [];
+    const skipped = codes.length ? await rest(`skipped_posts?select=code,reason&${mine}&code=${inCodes}`) : [];
+    const vendors = usernames.length ? await rest(`authors?select=username&${mine}&is_vendor=eq.true&username=in.${encodeURIComponent(inList(usernames))}`) : [];
     return json(200, {
       enabled: true,
-      codes: Object.fromEntries((known || []).map(r => [r.code, r.status])),
-      skipped: Object.fromEntries((skipped || []).map(r => [r.code, r.reason])),
-      vendors: (vendors || []).map(r => r.username),
+      codes: Object.fromEntries(asArray(known).map(r => [r.code, r.status])),
+      skipped: Object.fromEntries(asArray(skipped).map(r => [r.code, r.reason])),
+      vendors: asArray(vendors).map(r => r.username),
     });
   } catch (e) {
-    return json(200, { enabled: false, codes: {}, skipped: {}, vendors: [] });
+    return json(200, NONE);
   }
 };
 

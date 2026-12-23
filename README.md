@@ -5,7 +5,12 @@ Threads の日本語投稿から、転職を考えている本人のつぶやき
 ## 構成
 
 - `public/`：画面（ログイン・検索）
-- `netlify/functions/`：ログインと throk への中継 API（`/api/*`）
+- `netlify/functions/`：ログインと throk への中継 API（`/api/*`）。1ファイルが1つの API
+- `netlify/lib/`：API の共通部品
+  - `http.mjs`：応答の形（エラーの返し方）と、投稿コード・ユーザー名・URL などの検査
+  - `guard.mjs`：ログイン・管理者（メインアカウント）の確認と、アカウントごとの絞り込み
+  - `auth.mjs`：ログインの照合とクッキー ／ `db.mjs`：Supabase の読み書き ／ `access.mjs`：アクセス記録
+  - `budget.mjs`：1日のクレジット上限 ／ `throk.mjs`：検索サービス ／ `notify.mjs`：LINE 通知 ／ `insights.mjs`：AI読み取り
 - `netlify.toml`：Netlify の設定
 - `supabase/schema.sql`：Supabase に作るテーブル（SQL Editor に貼って実行）
 

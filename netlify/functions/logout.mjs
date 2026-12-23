@@ -1,5 +1,6 @@
 import { logAccess } from "../lib/access.mjs";
-import { clearedCookie, json } from "../lib/auth.mjs";
+import { clearedCookie } from "../lib/auth.mjs";
+import { json } from "../lib/http.mjs";
 
 export default async (req, context) => {
   await logAccess(req, context, "logout");

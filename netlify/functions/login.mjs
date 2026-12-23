@@ -1,8 +1,9 @@
 import { logAccess } from "../lib/access.mjs";
-import { checkCredentials, sessionCookie, json, readJson } from "../lib/auth.mjs";
+import { checkCredentials, sessionCookie } from "../lib/auth.mjs";
+import { json, readJson, methodNotAllowed } from "../lib/http.mjs";
 
 export default async (req, context) => {
-  if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
+  if (req.method !== "POST") return methodNotAllowed();
   const { email, password, keep } = await readJson(req);
   const owner = checkCredentials(email || "", password || "");
   if (!owner) {

@@ -1,5 +1,6 @@
 import { logAccess } from "../lib/access.mjs";
-import { currentUser, ACCOUNTS, json } from "../lib/auth.mjs";
+import { currentUser, ACCOUNTS } from "../lib/auth.mjs";
+import { json } from "../lib/http.mjs";
 import { dbEnabled } from "../lib/db.mjs";
 
 export default async (req, context) => {

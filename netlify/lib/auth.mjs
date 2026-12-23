@@ -20,13 +20,6 @@ function safeEqual(a, b) {
   return ab.length === bb.length && crypto.timingSafeEqual(ab, bb);
 }
 
-export function json(status, body, headers = {}) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
-  });
-}
-
 const sha256 = s => crypto.createHash("sha256").update(s).digest("hex");
 
 // ログインできるアカウント。データ（候補・検索履歴・ラベル・印・AI読み取りなど）は id ごとに分かれる
@@ -80,13 +73,4 @@ export function currentUser(req) {
   else return null;
   if (!ACCOUNTS[owner] || !exp || !sig || Number(exp) < Date.now() / 1000) return null;
   try { return safeEqual(sig, sign(payload)) ? owner : null; } catch (e) { return null; }
-}
-export const isLoggedIn = req => !!currentUser(req);
-export const isAdmin = req => { const o = currentUser(req); return !!(o && ACCOUNTS[o].admin); };
-
-export const unauthorized = () => json(401, { error: "unauthorized", message: "ログインしてください。" });
-export const forbidden = () => json(403, { error: "forbidden", message: "このページはメインアカウントだけが開けます。" });
-
-export async function readJson(req) {
-  try { return await req.json(); } catch (e) { return {}; }
 }

@@ -1,4 +1,4 @@
-import { json } from "./auth.mjs";
+import { json } from "./http.mjs";
 
 const BASE = "https://premium-api.throk.ai";
 

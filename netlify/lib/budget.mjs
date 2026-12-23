@@ -1,4 +1,4 @@
-import { json } from "./auth.mjs";
+import { json } from "./http.mjs";
 import { dbEnabled, dailyLimit, creditsUsedToday, logUsage } from "./db.mjs";
 
 // 呼ぶ前に、今日の使用量にこの呼び出しの最大消費を足して上限を超えないか確かめる
