@@ -67,9 +67,8 @@
     <p class="note">記録は、この機能を入れた日から始まっています。90日より古い記録は自動で消えます。「拒否」は、ログインしていない状態で操作しようとして断られたものです。</p>
   </section>
 </main>
+<script src="/common.js"></script>
 <script>
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ACTIONS = { login: "ログイン", logout: "ログアウト", open: "画面を開いた", search: "検索", live_check: "投稿の確認", profile: "プロフィール取得", list: "候補一覧を表示", mark: "印の変更", keywords_view: "キーワード成績", credits_view: "使用量ページ", access_view: "アクセス記録ページ", limit_change: "上限の変更", ip_name: "利用者名の登録", labels: "ラベルの変更" };
 const label = a => ACTIONS[a] || a;
 const ACCT = { main: "メイン", hgf: "サブ" };
@@ -112,9 +111,8 @@ $("sum").addEventListener("change", async ev => {
   const ip = inp.dataset.ip, name = inp.value.trim();
   inp.disabled = true;
   try {
-    const r = await fetch("/api/access", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ip, name }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.message || "保存できませんでした。");
+    const { ok, data: d } = await request("/api/access", { ip, name });
+    if (!ok) throw new Error(d.message || "保存できませんでした。");
     if (name) names[ip] = name; else delete names[ip];
     inp.insertAdjacentHTML("afterend", `<span class="saved">保存しました</span>`);
     setTimeout(() => { const s = inp.parentElement.querySelector(".saved"); if (s) s.remove(); }, 2000);
@@ -125,10 +123,8 @@ $("sum").addEventListener("change", async ev => {
   } finally { inp.disabled = false; }
 });
 (async () => {
-  const r = await fetch("/api/access", { credentials: "same-origin" });
-  if (r.status === 401) { $("needLogin").hidden = false; return; }
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) { $("err").textContent = d.message || "読み込めませんでした。"; $("err").hidden = false; return; }
+  const d = showLoadError(await request("/api/access"));
+  if (!d) return;
   rows = d.rows || [];
   summary = d.summary || [];
   names = d.names || {};

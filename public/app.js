@@ -35,8 +35,6 @@ const insightCache = {};
 const orState = { week: 0, showCont: false, data: null, pending: new Set() };
 
 // ===== 共通の小物 =====
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmtTime = ts => new Date(ts * 1000).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 const fmtIso = s => fmtTime(Date.parse(s) / 1000);
 const isoToEpoch = s => (s ? Date.parse(s) / 1000 : 0);
@@ -51,11 +49,10 @@ function threadsUrl(post, user) {
 }
 
 class ApiError extends Error { constructor(status, body) { super(body.message || "エラー"); this.status = status; this.code = body.error; } }
+// request（common.js）の失敗を例外にしたもの
 async function api(path, body, method) {
-  const r = await fetch(path, { method: method || (body ? "POST" : "GET"), headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined, credentials: "same-origin" });
-  let data = {};
-  try { data = await r.json(); } catch (e) {}
-  if (!r.ok) throw new ApiError(r.status, data);
+  const { ok, status, data } = await request(path, body, method);
+  if (!ok) throw new ApiError(status, data);
   return data;
 }
 
